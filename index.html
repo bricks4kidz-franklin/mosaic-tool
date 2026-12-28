@@ -63,6 +63,14 @@ form[hidden]{display:none}
 .status{font-weight:700;margin:10px 0 0!important;min-height:0}
 .status a{color:inherit}
 .hp{position:absolute;left:-9999px}
+html.embed,.embed body{background:#fff}.embed .hero{display:none}.embed .w{position:relative}
+.embed .cg{height:64px;overflow-y:auto;align-content:flex-start}
+.embed .keep{padding-bottom:8px}.embed .keep .status{min-height:46px}
+.fx{display:none;margin:0 0 6px auto;background:#EEF6FC;color:#094BA7}
+.embed form{position:absolute;left:8px;right:8px;bottom:8px;margin:0;z-index:5;border:3px solid #094BA7;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.embed form[hidden]{display:none}.embed .fx{display:block}
+.embed .keep form .status{margin:0 0 10px!important;min-height:0;color:#B3001B}.embed form{scroll-margin:120px 0 8px}
+@media(max-width:480px){.embed .cg{height:96px}}
 @media(max-width:480px){.b{font-size:13px;padding:10px 11px}.sw{width:38px;height:38px}}
 </style></head><body>
 <div class="w">
@@ -87,6 +95,7 @@ form[hidden]{display:none}
 <div class="keep"><h2>Keep your mosaic</h2><p>Get a printable build guide with your picture and brick list, or send your design to Bricks 4 Kidz Franklin.</p>
 <div class="row"><button type="button" class="b cta" id="cPdf">Download PDF</button><button type="button" class="b cta alt" id="cSend">Send to Bricks 4 Kidz</button></div>
 <form id="form" hidden novalidate>
+<button type="button" class="b fx" id="fX">Close</button>
 <label class="f">Your name<input id="fName" autocomplete="name" maxlength="80" required></label>
 <label class="f">Your email<input id="fEmail" type="email" autocomplete="email" maxlength="120" required></label>
 <label class="f">I am a<select id="fRole"><option>Parent</option><option>Teacher</option><option>Other grown-up</option></select></label>
@@ -110,7 +119,7 @@ var cv=document.getElementById("mc"),ctx=cv.getContext("2d"),msg=document.getEle
 function mk(){grid=[];for(var r=0;r<g;r++){grid.push([]);for(var c=0;c<g;c++)grid[r].push(-1)}}
 function rgb(h){return[parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)]}
 function sh(h,a){var c=rgb(h);return"rgb("+c.map(function(v){return Math.max(0,Math.min(255,v+Math.round(255*a)))}).join(",")+")"}
-function fit(){var w=Math.min(document.getElementById("cw").clientWidth-16,560);cell=Math.max(8,Math.floor(w/g));cv.width=cell*g;cv.height=cell*g;draw()}
+function fit(){var w=Math.min(document.getElementById("cw").clientWidth-16,document.documentElement.className==="embed"?688:560);cell=Math.max(8,Math.floor(w/g));cv.width=cell*g;cv.height=cell*g;draw()}
 function stud(x,y,col){var cx=x*cell+cell/2,cy=y*cell+cell/2,rr=cell*.3;ctx.fillStyle=sh(col,.12);ctx.beginPath();ctx.arc(cx,cy,rr,0,6.283);ctx.fill();ctx.strokeStyle=sh(col,-.18);ctx.lineWidth=Math.max(.5,cell/24);ctx.stroke()}
 function draw(){for(var r=0;r<g;r++)for(var c=0;c<g;c++){var v=grid[r][c],col=v>=0?COLORS[v][1]:plate;
 if(col){ctx.fillStyle=col;ctx.fillRect(c*cell,r*cell,cell,cell);if(v>=0){ctx.strokeStyle=sh(col,-.15);ctx.lineWidth=1;ctx.strokeRect(c*cell+.5,r*cell+.5,cell-1,cell-1)}stud(c,r,col)}
@@ -179,8 +188,10 @@ var xr=len;add("xref\n0 6\n0000000000 65535 f \n"+off.map(function(o){return("00
 return new Blob(parts,{type:"application/pdf"})}
 function send(data){if(!ACCESS_KEY)return Promise.reject(new Error("off"));var ctl=window.AbortController?new AbortController():null,timer=setTimeout(function(){if(ctl)ctl.abort()},15000);
 return fetch(SUBMIT_URL,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(data),signal:ctl?ctl.signal:undefined}).then(function(r){return r.json()}).then(function(j){clearTimeout(timer);if(j.success!==true)throw new Error("refused");return j})}
-var status=$("status"),form=$("form"),lastUrl;
-function open(a){status.textContent="";if(!total()){status.textContent="Place a few bricks first.";return}action=a;form.hidden=false;$("fGo").textContent=a==="pdf"?"Download my PDF":"Send my design";form.scrollIntoView({behavior:"smooth",block:"nearest"})}
+var status=$("status"),form=$("form"),lastUrl,EMB=document.documentElement.className==="embed";
+function show(v){form.hidden=!v;if(EMB){if(v)form.insertBefore(status,$("fGo"));else form.parentNode.appendChild(status)}}
+$("fX").onclick=function(){status.textContent="";show(false)};
+function open(a){status.textContent="";if(!total()){status.textContent="Place a few bricks first.";return}action=a;show(true);$("fGo").textContent=a==="pdf"?"Download my PDF":"Send my design";form.scrollIntoView({behavior:"smooth",block:"nearest"})}
 $("cPdf").onclick=function(){open("pdf")};$("cSend").onclick=function(){open("send")};
 form.onsubmit=function(e){e.preventDefault();var name=$("fName").value.trim(),email=$("fEmail").value.trim();
 if(!name){status.textContent="Please enter your name.";return}
@@ -192,9 +203,9 @@ var go=$("fGo"),want=action;go.disabled=true;status.textContent="Working...";
 var data={access_key:ACCESS_KEY,subject:"Mosaic designer: "+(want==="pdf"?"PDF download":"design sent")+" from "+name,from_name:"Mosaic Designer",name:name,email:email,role:$("fRole").value,adult_confirmed:"yes",wants_camp_emails:$("fNews").checked?"yes":"no",brick_count:total(),baseplate:g+" x "+g,brick_list:tally().map(function(i){return i[0]+" "+i[2]}).join(", "),design_link:PAGE+"#d="+encode()};
 var pdf=want==="pdf"?buildPdf(name):null;
 send(data).then(function(){return true},function(){return false}).then(function(ok){go.disabled=false;
-if(want==="pdf"){if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=URL.createObjectURL(pdf);var a=document.createElement("a");a.href=lastUrl;a.download="my-lego-mosaic.pdf";document.body.appendChild(a);a.click();a.remove();form.hidden=true;
+if(want==="pdf"){if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=URL.createObjectURL(pdf);var a=document.createElement("a");a.href=lastUrl;a.download="my-lego-mosaic.pdf";document.body.appendChild(a);a.click();a.remove();show(false);
 status.innerHTML='Your PDF is ready. <a href="'+lastUrl+'" download="my-lego-mosaic.pdf" target="_blank">Tap here if it did not download.</a>'}
-else if(ok){form.hidden=true;status.textContent="Sent! Bricks 4 Kidz Franklin has your design."}
+else if(ok){show(false);status.textContent="Sent! Bricks 4 Kidz Franklin has your design."}
 else{status.textContent="Sorry, it did not send. Please try again in a moment, or download the PDF."}})};
 mk();var saved=null;try{saved=localStorage.getItem("b4kMosaic")}catch(_){}
 var shared=/^#d=(.+)$/.exec(location.hash);if(!(shared&&decode(shared[1])))decode(saved);

@@ -123,7 +123,9 @@ function fit(){var w=Math.min(document.getElementById("cw").clientWidth-16,docum
 function stud(x,y,col){var cx=x*cell+cell/2,cy=y*cell+cell/2,rr=cell*.3;ctx.fillStyle=sh(col,.12);ctx.beginPath();ctx.arc(cx,cy,rr,0,6.283);ctx.fill();ctx.strokeStyle=sh(col,-.18);ctx.lineWidth=Math.max(.5,cell/24);ctx.stroke()}
 function draw(){for(var r=0;r<g;r++)for(var c=0;c<g;c++){var v=grid[r][c],col=v>=0?COLORS[v][1]:plate;
 if(col){ctx.fillStyle=col;ctx.fillRect(c*cell,r*cell,cell,cell);if(v>=0){ctx.strokeStyle=sh(col,-.15);ctx.lineWidth=1;ctx.strokeRect(c*cell+.5,r*cell+.5,cell-1,cell-1)}stud(c,r,col)}
-else{ctx.fillStyle=(r+c)%2?"#E4E4E4":"#F2F2F2";ctx.fillRect(c*cell,r*cell,cell,cell)}}}
+else{ctx.fillStyle=(r+c)%2?"#E4E4E4":"#F2F2F2";ctx.fillRect(c*cell,r*cell,cell,cell)}}
+mark()}
+function mark(){var S=cv.width,f=Math.round(S/17),t="BRICKS 4 KIDZ";ctx.save();ctx.beginPath();ctx.rect(0,0,S,S);ctx.clip();ctx.translate(S/2,S/2);ctx.rotate(-Math.PI/6);ctx.font="700 "+f+"px Barlow,Arial,Helvetica,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineJoin="round";ctx.lineWidth=Math.max(2,f/8);ctx.strokeStyle="rgba(0,0,0,.28)";ctx.fillStyle="rgba(255,255,255,.5)";var w=ctx.measureText(t).width+f*2,h=f*4.2;for(var r=-4;r<=4;r++)for(var c=-3;c<=3;c++){var x=c*w+(r%2?w/2:0),y=r*h;ctx.strokeText(t,x,y);ctx.fillText(t,x,y)}ctx.restore()}
 function save(){hist.push(JSON.stringify(grid));if(hist.length>40)hist.shift()}
 function count(){var n=0,k={};grid.forEach(function(row){row.forEach(function(v){if(v>=0){n++;k[v]=(k[v]||0)+1}})});
 document.getElementById("ctT").textContent="Brick count: "+n;var b=document.getElementById("ctB");

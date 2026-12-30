@@ -72,6 +72,8 @@ html.embed,.embed body{background:#fff}.embed .hero,.embed .studs{display:none}.
 .embed .keep form .status{margin:0 0 10px!important;min-height:0;color:#B3001B}.embed form{scroll-margin:120px 0 8px}
 @media(max-width:480px){.embed .cg{height:96px}}
 @media(max-width:480px){.b{font-size:13px;padding:10px 11px}.sw{width:38px;height:38px}}
+#setup{padding-bottom:0}#toolbox{padding-top:0}
+@media(max-width:600px){.w{display:flex;flex-direction:column}.w>.studs,.w>.hero,.w>noscript{order:0}#cw{order:1;padding-top:10px}#palbox{order:2;padding-top:0}#toolbox{order:3}#msg{order:4}#setup{order:5;padding-top:0}.count{order:6}.keep{order:7}.foot{order:8}}
 </style></head><body>
 <div class="w">
 <div class="studs"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -79,16 +81,16 @@ html.embed,.embed body{background:#fff}.embed .hero,.embed .studs{display:none}.
 <h1>Design your own<br><span>LEGO® mosaic</span></h1>
 <p>Free LEGO® pixel art designer for teachers and parents. Pick a baseplate, tap to place 1×1 bricks, and we count every brick for you.</p></div>
 <noscript><p style="padding:16px">The mosaic designer needs JavaScript turned on to work.</p></noscript>
-<div class="box">
+<div class="box" id="setup">
 <p class="how"><b>1.</b> Pick a baseplate. <b>2.</b> Pick a color and draw. <b>3.</b> Download your build guide or send it to us.</p>
 <div class="lab">Start from an idea</div><div class="row"><button class="b t" data-idea="heart">Heart</button><button class="b t" data-idea="smiley">Smiley</button><button class="b t" data-idea="star">Star</button><button class="b t" data-idea="blank">Blank</button></div>
 <div class="lab">16 × 16 baseplate (5″ × 5″)</div><div class="row" id="p16"></div>
 <div class="lab">32 × 32 baseplate (10″ × 10″)</div><div class="row" id="p32"></div>
-<div class="lab">Tools</div>
+</div><div class="box" id="toolbox"><div class="lab">Tools</div>
 <div class="row">
 <button class="b t on" id="tDraw">Draw</button><button class="b t" id="tErase">Eraser</button><button class="b t" id="tFill">Fill</button><button class="b t" id="tPick">Pick color</button><button class="b t" id="tUndo">Undo</button><button class="b t red" id="tClear">Clear</button><button class="b t" id="tMirror" aria-pressed="false">Mirror: off</button>
 </div></div>
-<div class="box" style="padding-bottom:10px"><div class="cur">Building with: <i id="curDot"></i><b id="curName"></b></div><div class="pal" id="pal"></div></div>
+<div class="box" id="palbox" style="padding-bottom:10px"><div class="cur">Building with: <i id="curDot"></i><b id="curName"></b></div><div class="pal" id="pal"></div></div>
 <div id="cw"><canvas id="mc"></canvas></div>
 <div class="msg" id="msg"></div>
 <div class="count"><h3 id="ctT">Brick count: 0</h3><div class="cg" id="ctB">No bricks placed yet.</div></div>
@@ -110,7 +112,7 @@ html.embed,.embed body{background:#fff}.embed .hero,.embed .studs{display:none}.
 </div>
 <script>
 (function(){
-var COLORS=[["Bright Red","#C91A09"],["Bright Blue","#0055BF"],["Bright Yellow","#F2CD37"],["White","#F4F4F4"],["Black","#1B2A34"],["Dark Bluish Gray","#6C6E68"],["Light Bluish Gray","#A0A5A9"],["Tan","#E4CD9E"],["Reddish Brown","#582A12"],["Green","#4B9F4A"],["Bright Pink","#E4ADC8"],["Light Green (Lime)","#BBE90B"],["Purple (Dark Purple)","#3F3691"],["Lavender","#E1D5ED"],["Bright Light Blue","#9FC3E9"]];
+var COLORS=[["Bright Red","#C91A09"],["Bright Blue","#0055BF"],["Bright Yellow","#F2CD37"],["White","#F4F4F4"],["Black","#1B2A34"],["Dark Bluish Gray","#6C6E68"],["Light Bluish Gray","#A0A5A9"],["Tan","#E4CD9E"],["Reddish Brown","#582A12"],["Green","#4B9F4A"],["Bright Pink","#E4ADC8"],["Light Green (Lime)","#BBE90B"],["Purple (Dark Purple)","#3F3691"],["Lavender","#E1D5ED"],["Bright Light Blue","#9FC3E9"],["Bright Orange","#FE8A18"]];
 var P16=[["Blue","#0055BF"],["Green","#4B9F4A"],["White","#F4F4F4"],["No plate",null]],P32=[["Blue","#0055BF"],["White","#F4F4F4"],["Black","#1B2A34"],["No plate",null]];
 var g=16,plate="#0055BF",grid=[],hist=[],mode="draw",cur=0,cell=20,down=false,clearArm=0;
 var SUBMIT_URL="https://api.web3forms.com/submit",ACCESS_KEY="415a037a-8731-4dfc-9207-40a06da3f014",PAGE="https://bricks4kidz-franklin.github.io/mosaic-tool/";
@@ -146,7 +148,7 @@ document.getElementById("tFill").onclick=function(){setMode("fill")};document.ge
 document.getElementById("tUndo").onclick=function(){if(!hist.length)return;grid=JSON.parse(hist.pop());draw();count();store()};
 document.getElementById("tClear").onclick=function(){var t=this;if(Date.now()-clearArm<3000){save();mk();draw();count();store();t.textContent="Clear";msg.textContent="";clearArm=0}else{clearArm=Date.now();t.textContent="Tap again";msg.textContent="Tap Clear again to erase the whole design.";setTimeout(function(){t.textContent="Clear";msg.textContent=""},3000)}};
 function setCol(i){cur=i;document.querySelectorAll(".sw").forEach(function(s,j){s.classList.toggle("on",j===i)});document.getElementById("curDot").style.background=COLORS[i][1];document.getElementById("curName").textContent=COLORS[i][0]}
-var pal=document.getElementById("pal");COLORS.forEach(function(c,i){var s=document.createElement("button");s.className="sw";s.style.order=i===14?3:i<2?i:i+2;s.style.background=c[1];s.title=c[0];s.setAttribute("aria-label",c[0]);s.onclick=function(){setCol(i);if(mode!=="fill")setMode("draw")};pal.appendChild(s)});
+var pal=document.getElementById("pal");COLORS.forEach(function(c,i){var s=document.createElement("button");s.className="sw";s.style.order=i===14?6:i===15?7:i<2?2*i:2*i+4;s.style.background=c[1];s.title=c[0];s.setAttribute("aria-label",c[0]);s.onclick=function(){setCol(i);if(mode!=="fill")setMode("draw")};pal.appendChild(s)});
 function plates(list,size,id){var w=document.getElementById(id);list.forEach(function(p){var b=document.createElement("button");b.className="b plate"+(size===16&&p[1]==="#0055BF"?" on":"");b.innerHTML='<i style="background:'+(p[1]||"repeating-linear-gradient(45deg,#ddd 0 4px,#f4f4f4 4px 8px)")+'"></i>'+p[0];
 b.onclick=function(){document.querySelectorAll(".plate").forEach(function(x){x.classList.remove("on")});b.classList.add("on");if(size!==g){hist=[];g=size;mk()}plate=p[1];fit();count();store()};w.appendChild(b)})}
 plates(P16,16,"p16");plates(P32,32,"p32");
@@ -155,7 +157,7 @@ function $(id){return document.getElementById(id)}
 function plateList(){return g===16?P16:P32}
 function plateIndex(){var l=plateList();for(var i=0;i<l.length;i++)if(l[i][1]===plate)return i;return 0}
 function encode(){var f=[];grid.forEach(function(r){r.forEach(function(v){f.push(v<0?"_":String.fromCharCode(97+v))})});var o="",i=0;while(i<f.length){var j=i;while(f[j]===f[i])j++;o+=(j-i>1?j-i:"")+f[i];i=j}return g+"."+plateIndex()+"."+o}
-function decode(t){var m=/^(16|32)\.(\d)\.([0-9a-o_]+)$/.exec(t||"");if(!m)return false;var n=+m[1],list=n===16?P16:P32,p=list[+m[2]];if(!p)return false;var cells=[],re=/(\d*)([a-o_])/g,x;while((x=re.exec(m[3]))&&cells.length<n*n){var c=Math.min(+(x[1]||1),n*n);while(c--)cells.push(x[2]==="_"?-1:x[2].charCodeAt(0)-97)}if(cells.length!==n*n)return false;g=n;plate=p[1];grid=[];for(var r=0;r<n;r++)grid.push(cells.slice(r*n,r*n+n));return true}
+function decode(t){var m=/^(16|32)\.(\d)\.([0-9a-p_]+)$/.exec(t||"");if(!m)return false;var n=+m[1],list=n===16?P16:P32,p=list[+m[2]];if(!p)return false;var cells=[],re=/(\d*)([a-p_])/g,x;while((x=re.exec(m[3]))&&cells.length<n*n){var c=Math.min(+(x[1]||1),n*n);while(c--)cells.push(x[2]==="_"?-1:x[2].charCodeAt(0)-97)}if(cells.length!==n*n)return false;g=n;plate=p[1];grid=[];for(var r=0;r<n;r++)grid.push(cells.slice(r*n,r*n+n));return true}
 function store(){try{localStorage.setItem("b4kMosaic",encode())}catch(_){}}
 function markPlate(){document.querySelectorAll(".plate").forEach(function(x){x.classList.remove("on")});var b=$(g===16?"p16":"p32").children[plateIndex()];if(b)b.classList.add("on")}
 function idea(name){save();if(g!==16){hist=[];g=16;plate="#0055BF"}mk();if(plate==="#0055BF"&&name!=="blank")plate="#F4F4F4";
@@ -178,7 +180,7 @@ var s=Math.floor(960/g),B=s*g,ox=(W-B)/2,oy=230;
 for(var r=0;r<g;r++)for(var q=0;q<g;q++){var v=grid[r][q],col=v>=0?COLORS[v][1]:(plate||"#F2F2F2");x.fillStyle=col;x.fillRect(ox+q*s,oy+r*s,s,s);x.beginPath();x.arc(ox+q*s+s/2,oy+r*s+s/2,s*.3,0,6.283);x.fillStyle=sh(col,.1);x.fill();x.strokeStyle=sh(col,-.2);x.lineWidth=1;x.stroke();x.strokeStyle="rgba(0,0,0,.3)";x.strokeRect(ox+q*s,oy+r*s,s,s)}
 x.fillStyle="#333";x.font=(g===16?"22px":"16px")+" Arial";x.textAlign="center";for(var n=0;n<g;n++){x.fillText(n+1,ox+n*s+s/2,oy-10);x.fillText(n+1,ox-22,oy+n*s+s/2+7)}
 x.textAlign="left";var y=oy+B+70;x.fillStyle="#094BA7";x.font="bold 34px Arial";x.fillText("BRICK LIST (1×1)",75,y);y+=25;
-var t=tally();t.forEach(function(it,i){var cx=75+(i%3)*390,cy=y+Math.floor(i/3)*52;x.fillStyle=it[1];x.fillRect(cx,cy+8,30,30);x.strokeStyle="#777";x.strokeRect(cx,cy+8,30,30);x.fillStyle="#000";x.font="24px Arial";x.fillText(it[0]+": "+it[2],cx+42,cy+32)});
+var t=tally(),rh=t.length>15?44:52;t.forEach(function(it,i){var cx=75+(i%3)*390,cy=y+Math.floor(i/3)*rh;x.fillStyle=it[1];x.fillRect(cx,cy+8,30,30);x.strokeStyle="#777";x.strokeRect(cx,cy+8,30,30);x.fillStyle="#000";x.font="24px Arial";x.fillText(it[0]+": "+it[2],cx+42,cy+32)});
 x.fillStyle="#555";x.font="22px Arial";x.fillText("Bricks 4 Kidz Franklin · bricks4kidz.us/tennessee-franklin",75,H-70);x.fillText("LEGO® is a trademark of the LEGO Group, which does not sponsor this page.",75,H-38);
 var img=atob(c.toDataURL("image/jpeg",.92).split(",")[1]),parts=[],off=[],len=0;
 function add(str){var u=new Uint8Array(str.length);for(var i=0;i<str.length;i++)u[i]=str.charCodeAt(i)&255;parts.push(u);len+=u.length}

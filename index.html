@@ -23,7 +23,8 @@ h1 span{color:#FFD500}
 .t{background:#EEF6FC;color:#094BA7}.t.on{background:#FFD500;color:#000}
 .t.red{background:#E72840;color:#fff}
 .t.blue{background:#007CC6;color:#fff}
-#cw{width:100%;display:flex;justify-content:center;padding:4px 0 10px}
+#cw{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 0 10px}
+.hint{font-size:13px;line-height:1.3;color:#555;text-align:center;margin:4px 8px 0}
 canvas{display:block;touch-action:none;cursor:crosshair;max-width:100%;image-rendering:pixelated}
 .pal{display:flex;flex-wrap:wrap;gap:6px}
 .sw{width:36px;height:36px;border:2px solid rgba(0,0,0,.15);cursor:pointer;padding:0;border-radius:0}
@@ -91,7 +92,7 @@ html.embed,.embed body{background:#fff}.embed .hero,.embed .studs{display:none}.
 <button class="b t on" id="tDraw">Draw</button><button class="b t" id="tErase">Eraser</button><button class="b t" id="tFill">Fill</button><button class="b t" id="tPick">Pick color</button><button class="b t" id="tUndo">Undo</button><button class="b t red" id="tClear">Clear</button><button class="b t" id="tMirror" aria-pressed="false">Mirror: off</button>
 </div></div>
 <div class="box" id="palbox" style="padding-bottom:10px"><div class="cur">Building with: <i id="curDot"></i><b id="curName"></b></div><div class="pal" id="pal"></div></div>
-<div id="cw"><canvas id="mc"></canvas></div>
+<div id="cw"><canvas id="mc"></canvas><div class="hint">Tap to place · double-tap a brick to erase</div></div>
 <div class="msg" id="msg"></div>
 <div class="count"><h3 id="ctT">Brick count: 0</h3><div class="cg" id="ctB">No bricks placed yet.</div></div>
 <div class="keep"><h2>Keep your mosaic</h2><p>Get a printable build guide with your picture and brick list, or send your design to Bricks 4 Kidz Franklin.</p>
@@ -114,7 +115,7 @@ html.embed,.embed body{background:#fff}.embed .hero,.embed .studs{display:none}.
 (function(){
 var COLORS=[["Bright Red","#C91A09"],["Bright Blue","#0055BF"],["Bright Yellow","#F2CD37"],["White","#F4F4F4"],["Black","#1B2A34"],["Dark Bluish Gray","#6C6E68"],["Light Bluish Gray","#A0A5A9"],["Tan","#E4CD9E"],["Reddish Brown","#582A12"],["Green","#4B9F4A"],["Bright Pink","#E4ADC8"],["Light Green (Lime)","#BBE90B"],["Purple (Dark Purple)","#3F3691"],["Lavender","#E1D5ED"],["Bright Light Blue","#9FC3E9"],["Bright Orange","#FE8A18"]];
 var P16=[["Blue","#0055BF"],["Green","#4B9F4A"],["White","#F4F4F4"],["No plate",null]],P32=[["Blue","#0055BF"],["White","#F4F4F4"],["Black","#1B2A34"],["No plate",null]];
-var g=16,plate="#4B9F4A",grid=[],hist=[],mode="draw",cur=0,cell=20,down=false,clearArm=0;
+var g=16,plate="#4B9F4A",grid=[],hist=[],mode="draw",cur=0,cell=20,down=false,clearArm=0,lastTap=null,gesture=null;
 var SUBMIT_URL="https://api.web3forms.com/submit",ACCESS_KEY="415a037a-8731-4dfc-9207-40a06da3f014",PAGE="https://bricks4kidz-franklin.github.io/mosaic-tool/";
 var mirror=false,action="pdf";
 var cv=document.getElementById("mc"),ctx=cv.getContext("2d"),msg=document.getElementById("msg");
@@ -139,8 +140,12 @@ if(mode==="pick"){var v=grid[y][x];if(v>=0){setCol(v);setMode("draw")}return}
 if(mode==="fill"){if(first){save();fill(x,y,cur)}}
 else{var to=mode==="erase"?-1:cur,m=mirror?g-1-x:x;if(grid[y][x]===to&&grid[y][m]===to)return;if(!hist.length||first)save();grid[y][x]=to;grid[y][m]=to}
 draw();count();store()}
-cv.addEventListener("pointerdown",function(e){e.preventDefault();down=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}act(at(e),true)});
-cv.addEventListener("pointermove",function(e){if(down&&(mode==="draw"||mode==="erase"))act(at(e),false)});
+function eraseTap(x,y){var m=mirror?g-1-x:x;if(grid[y][x]<0&&(m===x||grid[y][m]<0))return;save();grid[y][x]=-1;if(m!==x)grid[y][m]=-1;draw();count();store()}
+cv.addEventListener("pointerdown",function(e){e.preventDefault();var p=at(e),now=performance.now(),same=lastTap&&p&&lastTap.x===p[0]&&lastTap.y===p[1]&&now-lastTap.time<=350;down=true;gesture={id:e.pointerId,p:p,startX:e.clientX,startY:e.clientY,moved:false,started:false,pendingDouble:!!(same&&mode==="draw")};if(!gesture.pendingDouble){act(p,true);gesture.started=true}try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener("pointermove",function(e){if(!down||!gesture||e.pointerId!==gesture.id)return;var dx=e.clientX-gesture.startX,dy=e.clientY-gesture.startY;if(!gesture.moved&&Math.hypot(dx,dy)>8){gesture.moved=true;lastTap=null;if(gesture.pendingDouble){gesture.pendingDouble=false;act(gesture.p,true);gesture.started=true}}if(gesture.started&&(mode==="draw"||mode==="erase"))act(at(e),false)});
+function endPointer(e){if(!gesture||e.pointerId!==gesture.id)return;var done=gesture;down=false;if(done.pendingDouble&&!done.moved&&done.p&&mode==="draw"){eraseTap(done.p[0],done.p[1]);lastTap=null}else if(!done.moved&&done.p){lastTap={x:done.p[0],y:done.p[1],time:performance.now()}}else lastTap=null;gesture=null}
+cv.addEventListener("pointerup",endPointer);cv.addEventListener("pointercancel",function(e){if(gesture&&e.pointerId===gesture.id){down=false;gesture=null;lastTap=null}});
+document.addEventListener("pointerdown",function(e){if(!cv.contains(e.target))lastTap=null},true);
 window.addEventListener("pointerup",function(){down=false});
 function setMode(m){mode=m;["Draw","Erase","Fill","Pick"].forEach(function(n){document.getElementById("t"+n).classList.toggle("on",mode===n.toLowerCase())})}
 document.getElementById("tDraw").onclick=function(){setMode("draw")};document.getElementById("tErase").onclick=function(){setMode("erase")};

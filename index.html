@@ -114,7 +114,7 @@ html.embed,.embed body{background:#fff}.embed .hero,.embed .studs{display:none}.
 (function(){
 var COLORS=[["Bright Red","#C91A09"],["Bright Blue","#0055BF"],["Bright Yellow","#F2CD37"],["White","#F4F4F4"],["Black","#1B2A34"],["Dark Bluish Gray","#6C6E68"],["Light Bluish Gray","#A0A5A9"],["Tan","#E4CD9E"],["Reddish Brown","#582A12"],["Green","#4B9F4A"],["Bright Pink","#E4ADC8"],["Light Green (Lime)","#BBE90B"],["Purple (Dark Purple)","#3F3691"],["Lavender","#E1D5ED"],["Bright Light Blue","#9FC3E9"],["Bright Orange","#FE8A18"]];
 var P16=[["Blue","#0055BF"],["Green","#4B9F4A"],["White","#F4F4F4"],["No plate",null]],P32=[["Blue","#0055BF"],["White","#F4F4F4"],["Black","#1B2A34"],["No plate",null]];
-var g=16,plate="#0055BF",grid=[],hist=[],mode="draw",cur=0,cell=20,down=false,clearArm=0;
+var g=16,plate="#4B9F4A",grid=[],hist=[],mode="draw",cur=0,cell=20,down=false,clearArm=0;
 var SUBMIT_URL="https://api.web3forms.com/submit",ACCESS_KEY="415a037a-8731-4dfc-9207-40a06da3f014",PAGE="https://bricks4kidz-franklin.github.io/mosaic-tool/";
 var mirror=false,action="pdf";
 var cv=document.getElementById("mc"),ctx=cv.getContext("2d"),msg=document.getElementById("msg");
@@ -149,7 +149,7 @@ document.getElementById("tUndo").onclick=function(){if(!hist.length)return;grid=
 document.getElementById("tClear").onclick=function(){var t=this;if(Date.now()-clearArm<3000){save();mk();draw();count();store();t.textContent="Clear";msg.textContent="";clearArm=0}else{clearArm=Date.now();t.textContent="Tap again";msg.textContent="Tap Clear again to erase the whole design.";setTimeout(function(){t.textContent="Clear";msg.textContent=""},3000)}};
 function setCol(i){cur=i;document.querySelectorAll(".sw").forEach(function(s,j){s.classList.toggle("on",j===i)});document.getElementById("curDot").style.background=COLORS[i][1];document.getElementById("curName").textContent=COLORS[i][0]}
 var pal=document.getElementById("pal");COLORS.forEach(function(c,i){var s=document.createElement("button");s.className="sw";s.style.order=i===14?6:i===15?7:i<2?2*i:2*i+4;s.style.background=c[1];s.title=c[0];s.setAttribute("aria-label",c[0]);s.onclick=function(){setCol(i);if(mode!=="fill")setMode("draw")};pal.appendChild(s)});
-function plates(list,size,id){var w=document.getElementById(id);list.forEach(function(p){var b=document.createElement("button");b.className="b plate"+(size===16&&p[1]==="#0055BF"?" on":"");b.innerHTML='<i style="background:'+(p[1]||"repeating-linear-gradient(45deg,#ddd 0 4px,#f4f4f4 4px 8px)")+'"></i>'+p[0];
+function plates(list,size,id){var w=document.getElementById(id);list.forEach(function(p){var b=document.createElement("button");b.className="b plate"+(size===16&&p[1]==="#4B9F4A"?" on":"");b.innerHTML='<i style="background:'+(p[1]||"repeating-linear-gradient(45deg,#ddd 0 4px,#f4f4f4 4px 8px)")+'"></i>'+p[0];
 b.onclick=function(){document.querySelectorAll(".plate").forEach(function(x){x.classList.remove("on")});b.classList.add("on");if(size!==g){hist=[];g=size;mk()}plate=p[1];fit();count();store()};w.appendChild(b)})}
 plates(P16,16,"p16");plates(P32,32,"p32");
 
@@ -160,7 +160,7 @@ function encode(){var f=[];grid.forEach(function(r){r.forEach(function(v){f.push
 function decode(t){var m=/^(16|32)\.(\d)\.([0-9a-p_]+)$/.exec(t||"");if(!m)return false;var n=+m[1],list=n===16?P16:P32,p=list[+m[2]];if(!p)return false;var cells=[],re=/(\d*)([a-p_])/g,x;while((x=re.exec(m[3]))&&cells.length<n*n){var c=Math.min(+(x[1]||1),n*n);while(c--)cells.push(x[2]==="_"?-1:x[2].charCodeAt(0)-97)}if(cells.length!==n*n)return false;g=n;plate=p[1];grid=[];for(var r=0;r<n;r++)grid.push(cells.slice(r*n,r*n+n));return true}
 function store(){try{localStorage.setItem("b4kMosaic",encode())}catch(_){}}
 function markPlate(){document.querySelectorAll(".plate").forEach(function(x){x.classList.remove("on")});var b=$(g===16?"p16":"p32").children[plateIndex()];if(b)b.classList.add("on")}
-function idea(name){save();if(g!==16){hist=[];g=16;plate="#0055BF"}mk();if(plate==="#0055BF"&&name!=="blank")plate="#F4F4F4";
+function idea(name){save();if(g!==16){hist=[];g=16;plate="#4B9F4A"}mk();if((plate==="#0055BF"||plate==="#4B9F4A")&&name!=="blank")plate="#F4F4F4";
 var R=0,Y=2,K=4;
 for(var y=0;y<16;y++)for(var x=0;x<16;x++){var dx=(x-7.5)/6.2,dy=(8-y)/6,v=-1;
 if(name==="heart"){var h=dx*dx+dy*dy-1;if(h*h*h-dx*dx*dy*dy*dy<=0)v=R}
